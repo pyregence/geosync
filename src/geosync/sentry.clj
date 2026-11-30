@@ -1,5 +1,6 @@
 (ns geosync.sentry
-  (:require [geosync.utils :refer [nil-on-error]])
+  (:require [geosync.utils      :refer [nil-on-error]]
+            [triangulum.logging :refer [log-str]])
   (:import [io.sentry IScope KeyValueCollectionBehavior ScopeCallback Sentry
             Sentry$OptionsConfiguration SentryLevel SentryOptions]
            [java.util Collections List]))
@@ -48,6 +49,7 @@
                              (.addInAppInclude opts "geosync")
                              (.addInAppInclude opts "triangulum")))))
                       true))
+        (when dsn (log-str "Sentry disabled: Sentry/init rejected the configured DSN."))
         (reset! initialized? false)))))
 
 (defn close!

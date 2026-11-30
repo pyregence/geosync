@@ -96,7 +96,10 @@
                                            :opt-un [::data-rules ::admin-rules]))
 (spec/def ::geofence-rules      (spec/coll-of ::one-geofence-rule :kind vector? :distinct true))
 ;; :sentry (optional)
-(spec/def ::sentry              (spec/map-of keyword? any?))
+(spec/def ::dsn                 string?)
+(spec/def ::environment         string?)
+(spec/def ::instance            string?)
+(spec/def ::sentry              (spec/keys :opt-un [::dsn ::environment ::instance]))
 ;; config.edn
 (spec/def ::geosync-config-file (spec/keys :opt-un [::geoserver-rest-uri
                                                     ::geoserver-username

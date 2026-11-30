@@ -15,4 +15,6 @@
                            :geoserver-password "geoserver"
                            :sentry             {:dsn         "https://key@sentry.example/1"
                                                 :environment "production"
-                                                :instance    "shasta"}}))))
+                                                :instance    "shasta"}})))
+  (is (false? (spec/valid? ::cli/geosync-config-file
+                           {:sentry {:environment :production}}))))
