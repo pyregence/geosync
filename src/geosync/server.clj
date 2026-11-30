@@ -151,9 +151,13 @@
                                   (catch AssertionError _
                                     (sentry/report-failure!
                                      :job-queue-limit-exceeded
-                                     "GeoSync: Job queue limit exceeded! Dropping request!"
+                                     (format "GeoSync: %s queue limit exceeded (job-queue=%d, stand-by-queue=%d)! Dropping request!"
+                                             (if (:prioritize request) "job" "stand-by")
+                                             @job-queue-size
+                                             @stand-by-queue-size)
                                      {:geosync.action      (:action request)
-                                      :geoserver.workspace (:geoserver-workspace request)})
+                                      :geoserver.workspace (:geoserver-workspace request)
+                                      :geosync.queue       (if (:prioritize request) "job" "stand-by")})
                                     [1 "GeoSync: Job queue limit exceeded! Dropping request!"])
                                   (catch Exception e
                                     (sentry/report-exception! e {:geosync.phase "request-validation"})

@@ -17,7 +17,6 @@
            :check-deps       {:deps      {com.github.liquidz/antq {:mvn/version "RELEASE"}}
                               :main-opts ["-m" "antq.core"]}
            :check-reflection {:main-opts ["-e" "(do,(set!,*warn-on-reflection*,true),nil)"
-                                          "-e" "(require,'geosync.sentry)"
                                           "-e" "(require,'geosync.cli)"]}
            :rebel            {:extra-deps {com.bhauman/rebel-readline {:mvn/version "0.1.5"}}
                               :main-opts  ["-m" "rebel-readline.main"]}
