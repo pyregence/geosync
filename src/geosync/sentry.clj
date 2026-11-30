@@ -1,8 +1,8 @@
 (ns geosync.sentry
   (:require [geosync.utils :refer [nil-on-error]])
-  (:import [io.sentry IScope ScopeCallback Sentry Sentry$OptionsConfiguration
-            SentryLevel SentryOptions]
-           [java.util List]))
+  (:import [io.sentry IScope KeyValueCollectionBehavior ScopeCallback Sentry
+            Sentry$OptionsConfiguration SentryLevel SentryOptions]
+           [java.util Collections List]))
 
 (defonce ^:private initialized? (atom false))
 
@@ -27,16 +27,24 @@
                       (Sentry/init
                        (reify Sentry$OptionsConfiguration
                          (configure [_ options]
-                           (let [^SentryOptions opts options]
+                           (let [^SentryOptions opts options
+                                 off                 (KeyValueCollectionBehavior/off)
+                                 dc                  (.getDataCollection opts)]
                              (.setDsn opts ^String dsn)
                              (.setEnvironment opts ^String env)
                              ;; Keep OS hostname in server_name so multi-VM prod hosts stay distinguishable.
                              (when instance (.setTag opts "geosync.instance" ^String instance))
-                             ;; Never send user emails, IP addresses, or cookies to Sentry.
-                             (.setSendDefaultPii opts false)
-                             (doto (.getDataCollection opts)
-                               (.forceDataCollection)
-                               (.setUserInfo Boolean/FALSE))
+                             ;; Never send user emails, IP addresses, cookies, query params, headers, bodies, or DB data.
+                             (doto dc
+                               (.setUserInfo Boolean/FALSE)
+                               (.setCookies off)
+                               (.setUrlQueryParams off)
+                               (.setHttpBodies (Collections/emptySet))
+                               (.setDatabaseQueryData Boolean/FALSE)
+                               (.setFilePaths Boolean/FALSE))
+                             (doto (.getHttpHeaders dc)
+                               (.setRequest off)
+                               (.setResponse off))
                              (.addInAppInclude opts "geosync")
                              (.addInAppInclude opts "triangulum")))))
                       true))
