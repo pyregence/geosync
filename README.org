@@ -334,6 +334,28 @@ will hold up to ten different log files where each log file
 corresponds to a date where GeoSync logs were output. The format of
 these log files is: ~YYYY-MM-DD.log~.
 
+** Sentry Error Reporting
+
+Sentry error reporting is optional and disabled when no DSN is configured. You can
+configure it via an optional ~:sentry~ map in your GeoSync ~.edn~ configuration file
+(see [[file:resources/sample-config.edn][resources/sample-config.edn]]):
+
+#+begin_src clojure
+{:sentry {:dsn         "https://<key>@<org>.ingest.us.sentry.io/<project>"
+          :environment "production"
+          :instance    "shasta"}}
+#+end_src
+
+Environment variables override the corresponding ~:sentry~ config-file keys when set:
+
+- ~SENTRY_DSN~ overrides ~:dsn~
+- ~SENTRY_ENVIRONMENT~ overrides ~:environment~ (defaults to ~"development"~ when unset)
+- ~GEOSYNC_INSTANCE~ overrides ~:instance~ (sent as the ~geosync.instance~ tag while preserving the OS hostname in ~server_name~)
+
+Personal data collection is disabled via Sentry ~DataCollection~, so user info,
+cookies, URL query parameters, HTTP headers/bodies, database query data, and local
+file paths are never sent.
+
 ** Styles
 
 *** :styles
