@@ -39,7 +39,15 @@
       (is (s/includes? body "<double>-7855025.754906493</double>")))
 
     (testing "sets no TIME filter: vector stores carry no time dimension"
-      (is (not (s/includes? body "TIME"))))))
+      (is (not (s/includes? body "TIME"))))
+
+    (testing "lets a request name its PSPS zonal column in env"
+      (is (s/includes? body (str "<regexParameterFilter>"
+                                 "<key>ENV</key>"
+                                 "<defaultValue></defaultValue>"
+                                 "<regex>^col:[a-z0-9]+_[a-z]+_[lah]$</regex>"
+                                 "<normalize><locale></locale></normalize>"
+                                 "</regexParameterFilter>"))))))
 
 (deftest update-cached-layer-metatiling-honours-size-test
   (testing "the metatile size is the one passed in, not a constant"
