@@ -908,7 +908,15 @@
      [:parameterFilters
       [:styleParameterFilter
        [:key "STYLES"]
-       [:defaultValue ""]]]])
+       [:defaultValue ""]]
+      ;; A PSPS zonal style reads the column that `env` names. GeoWebCache
+      ;; answers 400 to a parameter it has no filter for.
+      [:regexParameterFilter
+       [:key "ENV"]
+       [:defaultValue ""]
+       [:regex "^col:[a-z0-9]+_[a-z]+_[lah]$"]
+       [:normalize
+        [:locale ""]]]]])
    "application/xml"])
 
 ;; Removing a workspace from the GeoServer catalog does NOT reclaim the tile
